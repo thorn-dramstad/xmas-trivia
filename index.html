@@ -6,7 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#5c0810">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Xmas Trivia">
+<meta name="theme-color" content="#4a0610">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>The Great Christmas Numbers Showdown</title>
 <style>
   :root { --gold:#ffd24a; --cream:#fff6e0; --red:#9b111e; }
@@ -50,6 +55,10 @@
     display:flex; justify-content:space-between; align-items:center; padding:0 3vw; font-size:clamp(14px,3vmin,26px); opacity:.8; }
   #nav button { background:#0008; color:#fff; border:1px solid #fff7; border-radius:999px; padding:.5em 1em; font-size:inherit; cursor:pointer; }
   #progress { position:fixed; top:1vh; left:0; height:.6vh; background:#fff; z-index:4; transition:width .3s; opacity:.6; }
+  #fshelp { display:none; position:fixed; inset:0; z-index:10; background:#000c; align-items:center; justify-content:center; padding:5vw; }
+  #fshelp .card { background:#0b4d2c; border:3px solid var(--gold); border-radius:18px; padding:1.2em 1.4em; max-width:34em;
+    font-size:clamp(16px,3.6vmin,28px); line-height:1.5; text-align:left; }
+  #fshelp ol { margin:.6em 0 .8em 1.3em; font-size:1.25em; }
 </style>
 </head>
 <body>
@@ -61,6 +70,17 @@
   <span><button id="fs" aria-label="Fullscreen">⛶</button> <button id="next" aria-label="Next">Next ▶</button></span>
 </div>
 <div class="bar bot"></div>
+<div id="fshelp">
+  <div class="card">
+    <div style="font-size:2.2em">📱 Fullscreen on iPhone</div>
+    <ol>
+      <li>Tap the <b>Share</b> button <span style="white-space:nowrap">( <svg width="1em" height="1.2em" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15V2M5 7l5-5 5 5M4 10H2v12h16V10h-2"/></svg> )</span></li>
+      <li>Choose <b>Add to Home Screen</b></li>
+      <li>Open <b>Xmas Trivia</b> from your Home Screen — no Safari bars!</li>
+    </ol>
+    <div style="opacity:.75">Tip: turn your phone sideways for the TV. Tap anywhere to close.</div>
+  </div>
+</div>
 <script>
 const Q = [
 ["🎁","How many total gifts are given in the song “The Twelve Days of Christmas,” over the course of all 12 days?","364","gifts"],
@@ -137,8 +157,15 @@ function render(){
 const go=d=>{ idx=Math.max(0,Math.min(slides.length-1,idx+d)); render(); };
 document.getElementById("next").onclick=e=>{e.stopPropagation();go(1)};
 document.getElementById("prev").onclick=e=>{e.stopPropagation();go(-1)};
-document.getElementById("fs").onclick=e=>{e.stopPropagation();
-  const d=document.documentElement; (document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d));};
+const fsBtn=document.getElementById("fs"), help=document.getElementById("fshelp");
+const standalone = navigator.standalone || matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+const de=document.documentElement, canFs=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+if(standalone) fsBtn.style.display="none";
+fsBtn.onclick=e=>{ e.stopPropagation();
+  if(!canFs){ help.style.display="flex"; return; }  // iPhone Safari: no fullscreen API for pages
+  if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }
+  else { try{ const p=(de.requestFullscreen||de.webkitRequestFullscreen).call(de); if(p&&p.catch) p.catch(()=>help.style.display="flex"); }catch(_){ help.style.display="flex"; } } };
+help.onclick=e=>{ e.stopPropagation(); help.style.display="none"; };
 stage.addEventListener("click",e=>go(e.clientX < innerWidth*0.3 ? -1 : 1));
 let sx=null; stage.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});
 stage.addEventListener("touchend",e=>{ if(sx===null)return; const dx=e.changedTouches[0].clientX-sx;
