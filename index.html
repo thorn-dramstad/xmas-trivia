@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5c0810">
+<title>The Great Christmas Numbers Showdown</title>
+<style>
+  :root { --gold:#ffd24a; --cream:#fff6e0; --red:#9b111e; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; background:#05210f; color:#fff;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; user-select:none; touch-action:manipulation; }
+  #stage { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:max(3vh,env(safe-area-inset-top)) 4vw max(8vh,env(safe-area-inset-bottom)); }
+  .bg-red   { background:linear-gradient(160deg,#4a0610,#86101b); }
+  .bg-green { background:linear-gradient(160deg,#03200f,#0a4226); }
+  .bg-night { background:radial-gradient(ellipse at top,#1b2d5c,#0b1633 60%,#052a18); }
+  .bg-ans   { background:radial-gradient(ellipse at center,#14306b,#081026 75%); }
+  .bar { position:fixed; left:0; right:0; height:1vh; background:var(--gold); z-index:3; }
+  .bar.top{top:0} .bar.bot{bottom:0}
+  .serif { font-family:Georgia,"Times New Roman",serif; }
+  #content { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; width:100%;
+    font-size:calc(var(--s,1) * 1vmin); text-shadow:0 .15em .35em #000c; }
+  h1 { font-size:10em; color:var(--gold); line-height:1.08; }
+  h2 { font-size:5.5em; color:var(--cream); font-weight:600; margin-top:.4em; }
+  .emoji { font-size:8em; line-height:1.1; margin-bottom:.15em; }
+  .chip { display:inline-block; background:var(--gold); color:#4a0610; font-weight:800; border-radius:999px; text-shadow:none;
+    padding:.2em .9em; font-size:5em; margin-bottom:.5em; font-family:Georgia,serif; }
+  .q { font-size:9.5em; font-weight:700; line-height:1.18; max-width:28ch; font-family:Georgia,serif; }
+  .hint { color:var(--gold); font-weight:700; font-size:5em; margin-top:.7em; }
+  .qsmall { color:var(--cream); font-weight:600; font-size:4.6em; line-height:1.25; max-width:40ch; }
+  .ans { margin:.25em 0 .1em; background:var(--red); border:.06em solid var(--gold); border-radius:.25em; text-shadow:none;
+    padding:.1em .45em; font-family:Georgia,serif; font-weight:800; font-size:19em; line-height:1.05; max-width:95vw;
+    box-shadow:0 0 .4em #ffd24a66; animation:pop .6s cubic-bezier(.2,1.6,.4,1); }
+  .unit { color:var(--gold); font-weight:800; font-size:8em; }
+  .win { margin-top:.4em; font-size:4.6em; font-weight:600; }
+  ol.rules { text-align:left; font-size:5.6em; font-weight:600; line-height:1.4; margin-top:.4em; max-width:30ch; padding-left:1.3em; }
+  .btn { margin-top:.8em; display:inline-block; background:#0b4d2c; border:.12em solid var(--gold); border-radius:999px;
+    padding:.3em 1em; font-size:5em; font-weight:700; }
+  @keyframes pop { from { transform:scale(.3); opacity:0 } to { transform:scale(1); opacity:1 } }
+  .fade { animation:fade .4s ease; }
+  @keyframes fade { from { opacity:0; transform:translateY(2vmin) } to { opacity:1; transform:none } }
+  #snow { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .flake { position:absolute; top:-5vh; color:#fff; animation:fall linear infinite; }
+  @keyframes fall { to { transform:translateY(112vh) rotate(360deg); } }
+  #nav { position:fixed; bottom:calc(1.6vh + env(safe-area-inset-bottom)); left:0; right:0; z-index:4;
+    display:flex; justify-content:space-between; align-items:center; padding:0 3vw; font-size:clamp(14px,3vmin,26px); opacity:.8; }
+  #nav button { background:#0008; color:#fff; border:1px solid #fff7; border-radius:999px; padding:.5em 1em; font-size:inherit; cursor:pointer; }
+  #progress { position:fixed; top:1vh; left:0; height:.6vh; background:#fff; z-index:4; transition:width .3s; opacity:.6; }
+</style>
+</head>
+<body>
+<div class="bar top"></div><div id="progress"></div>
+<div id="stage"><div id="snow"></div><div id="content"></div></div>
+<div id="nav">
+  <button id="prev" aria-label="Previous">◀ Back</button>
+  <span id="count"></span>
+  <span><button id="fs" aria-label="Fullscreen">⛶</button> <button id="next" aria-label="Next">Next ▶</button></span>
+</div>
+<div class="bar bot"></div>
+<script>
+const Q = [
+["🎁","How many total gifts are given in the song “The Twelve Days of Christmas,” over the course of all 12 days?","364","gifts"],
+["📜","In what year was <i>A Christmas Carol</i> published?","1843",""],
+["🏛️","In what year was Christmas declared a federal holiday in the United States?","1870",""],
+["🦌","How many domesticated reindeer are there in Alaska?","~20,000","reindeer"],
+["🦌","How many wild reindeer (caribou) are there in Alaska?","~750,000","reindeer"],
+["🎬","In what year was the movie “It’s a Wonderful Life” released?","1946",""],
+["🎤","How many times does the word “Christmas” appear in Mariah Carey’s “All I Want for Christmas Is You”?","8","times"],
+["🎄","How tall (in feet) was the tallest Rockefeller Center Christmas Tree ever displayed?","100","feet"],
+["🎄","In what year was that record-setting 100-foot Rockefeller tree displayed?","1999",""],
+["🌲","How many Christmas trees are sold in the US every year?","~30 Million","trees"],
+["💌","How many Christmas cards are sent in the US each year?","1.3 Billion","cards"],
+["✉️","How many letters addressed to Santa Claus does the US Postal Service receive each year?","1 Million","letters"],
+["🧭","How many miles is it from this room to the North Pole?","3,154","miles"],
+["🛷","How many miles per hour would Santa’s sleigh have to travel on Christmas Eve to visit every US house?","1.7 Million","mph"],
+["📦","How many 40-foot shipping containers would Santa’s sleigh need to hold the gifts for all those houses?","84,000","containers"],
+["🦃","How many turkeys are eaten in the US at Christmas each year?","22 Million","turkeys"],
+["🛍️","What percentage of Americans wait until Christmas Eve to finish their holiday shopping?","12.5%",""],
+["🍬","How many candy canes are produced in the US every year?","1.76 Billion","candy canes"],
+["❄️","How many inches wide was the largest snowflake ever recorded?","15","inches"],
+["🏊","How many snowflakes would it take to fill an Olympic-sized swimming pool with fluffy fallen snow?","83 Billion","snowflakes"],
+["🏠","How many calories were in the world’s largest gingerbread house?","35.8 Million","calories"],
+["💿","How many copies of “White Christmas” have been sold worldwide, making it the best-selling single of all time?","50 Million","copies"],
+["🍿","How much money did the original “Home Alone” make on its opening weekend in 1990?","$17.1 Million",""],
+["💌","In what year were the first commercial Christmas cards printed and sold in London?","1843",""],
+["📡","In what year did NORAD start tracking Santa Claus on Christmas Eve?","1955",""],
+["💚","In what year was the Dr. Seuss book “How the Grinch Stole Christmas!” published?","1957",""],
+["🔔","In what year was the song “Jingle Bells” written?","1857",""],
+["🍮","How many pounds did the world’s largest Christmas pudding weigh (made in Aughton, England)?","7,231","pounds"],
+["⛄","How many feet tall was the world’s tallest snowman (built in Bethel, Maine, and named Olympia)?","122","feet"],
+["💨","How many miles per hour can a reindeer run at top speed?","50","mph"],
+];
+const ROUNDS = [["Round 1","Gifts, Ghosts & Reindeer"],["Round 2","Movies, Music & Mega Trees"],["Round 3","Santa’s Logistics Department"],
+  ["Round 4","Feasts, Shopping & Snow"],["Round 5","Record Breakers & History Makers"],["Round 6","The Final Sleigh Ride"]];
+
+const slides = [];
+slides.push({bg:"bg-red", html:`<div class="emoji">🎄 🎁 ⛄ 🦌 🔔</div>
+  <h1 class="serif">The Great Christmas<br>Numbers Showdown</h1>
+  <h2 class="serif">A Family White Elephant Trivia Game</h2>
+  <div class="btn">✏️ Grab a whiteboard &amp; a marker!</div>`});
+slides.push({bg:"bg-green", html:`<h1 class="serif">📋 How to Play</h1><ol class="rules">
+  <li>Every answer is a <b>number</b>.</li>
+  <li>Everyone secretly writes a guess on their whiteboard.</li>
+  <li>On <b>“3… 2… 1… Reveal!”</b> flip your boards.</li>
+  <li><b>Closest guess wins</b> — over or under doesn’t matter.</li>
+  <li>Winner <b>picks a gift</b> from the pile… or <b>STEALS</b> one! 🎁</li>
+  <li>Exact answer? Bragging rights all night. 🏆</li></ol>`});
+Q.forEach(([ico,q,a,u],i)=>{
+  const n=i+1;
+  if(i%5===0){ const [r,t]=ROUNDS[i/5];
+    slides.push({bg:"bg-night", html:`<h1 class="serif" style="font-size:clamp(3rem,14vmin,9rem)">${r}</h1><h2 class="serif">${t}</h2>
+      <div class="hint" style="color:var(--cream);font-style:normal">Questions ${n} – ${n+4}</div>`}); }
+  slides.push({bg:n%2?"bg-red":"bg-green", html:`<div class="emoji">${ico}</div><div class="chip">Question ${n}</div>
+    <div class="q">${q}</div><div class="hint">✏️ Write your guess! Closest wins.</div>`});
+  slides.push({bg:"bg-ans", answer:true, html:`<div class="chip">🎉 Answer ${n} 🎉</div><div class="qsmall">${q}</div>
+    <div class="ans">${a}</div>${u?`<div class="unit">${u}</div>`:""}
+    <div class="win">Closest guess picks a gift — or steals one! 🎁</div>`});
+});
+slides.push({bg:"bg-red", html:`<div class="emoji">🏆</div><h1 class="serif">Game Over!</h1>
+  <h2>Final steals happen NOW — then gifts are locked!</h2>
+  <h1 class="serif" style="margin-top:6vmin;color:var(--cream)">Merry Christmas! 🎄</h1>`});
+
+const stage=document.getElementById("stage"), content=document.getElementById("content");
+let idx = Math.min(+(location.hash.slice(1))||0, slides.length-1);
+function render(){
+  const s=slides[idx];
+  stage.className=s.bg; content.innerHTML=s.html; content.classList.remove("fade"); void content.offsetWidth; content.classList.add("fade");
+  fit();
+  document.getElementById("count").textContent=`${idx+1} / ${slides.length}`;
+  document.getElementById("progress").style.width=(100*idx/(slides.length-1))+"%";
+  try{ history.replaceState(null,"","#"+idx); }catch(e){}
+}
+const go=d=>{ idx=Math.max(0,Math.min(slides.length-1,idx+d)); render(); };
+document.getElementById("next").onclick=e=>{e.stopPropagation();go(1)};
+document.getElementById("prev").onclick=e=>{e.stopPropagation();go(-1)};
+document.getElementById("fs").onclick=e=>{e.stopPropagation();
+  const d=document.documentElement; (document.fullscreenElement?document.exitFullscreen():(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d));};
+stage.addEventListener("click",e=>go(e.clientX < innerWidth*0.3 ? -1 : 1));
+let sx=null; stage.addEventListener("touchstart",e=>sx=e.touches[0].clientX,{passive:true});
+stage.addEventListener("touchend",e=>{ if(sx===null)return; const dx=e.changedTouches[0].clientX-sx;
+  if(Math.abs(dx)>50){ e.preventDefault(); go(dx<0?1:-1);} sx=null; });
+addEventListener("keydown",e=>{ if(["ArrowRight"," ","PageDown","Enter"].includes(e.key)) go(1);
+  if(["ArrowLeft","PageUp","Backspace"].includes(e.key)) go(-1); if(e.key==="f") document.getElementById("fs").click(); });
+// snow
+const snow=document.getElementById("snow");
+for(let i=0;i<40;i++){ const f=document.createElement("div"); f.className="flake"; f.textContent="❄";
+  f.style.left=Math.random()*100+"vw"; f.style.fontSize=(1+Math.random()*3)+"vmin";
+  f.style.animationDuration=(8+Math.random()*12)+"s"; f.style.animationDelay=(-Math.random()*20)+"s"; f.style.opacity=.1+Math.random()*.25; snow.appendChild(f); }
+  function fit(){
+    const cs=getComputedStyle(stage);
+    const availH=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    const availW=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    let s=1.6; content.style.setProperty("--s",s);
+    while(s>0.4 && (content.scrollHeight>availH || content.scrollWidth>availW+1)){ s-=0.04; content.style.setProperty("--s",s); }
+  }
+  addEventListener("resize",fit); addEventListener("orientationchange",()=>setTimeout(fit,300));
+render();
+</script>
+</body>
+</html>
